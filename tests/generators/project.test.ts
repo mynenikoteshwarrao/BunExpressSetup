@@ -147,6 +147,15 @@ describe('createProject', () => {
     expect(server).toContain("app.use('/api', indexRoutes);");
   }, 60000);
 
+  // The JWT contract is stateless and passport runs without sessions, so a
+  // session store is dead weight the scaffold should not ask users to install.
+  it('express scaffold has no dead session dependency', async () => {
+    const dir = await createTestProject('express');
+    const pkg = await fs.readJson(path.join(dir, 'package.json'));
+    expect(pkg.dependencies['express-session']).toBeUndefined();
+    expect(pkg.devDependencies['@types/express-session']).toBeUndefined();
+  }, 60000);
+
   // The user-visible defect: with no `router.use(...Routes)` anchor in the
   // generated index, every `koti model --crud` told the user to wire the route
   // up by hand.
