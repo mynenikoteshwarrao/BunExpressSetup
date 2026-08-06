@@ -9,6 +9,7 @@ import fs from 'fs';
 import { connectDB, closeDB } from './config/database';
 import { errorHandler } from './middleware/errorHandler';
 import { setupSwagger } from './config/swagger';
+import passport from './config/passport';
 
 // Read version from package.json
 const getAppVersion = (): string => {
@@ -23,7 +24,6 @@ const getAppVersion = (): string => {
 
 // Import routes
 import indexRoutes from './routes/index';
-import authRoutes from './routes/auth';
 
 dotenv.config();
 
@@ -52,12 +52,14 @@ app.use('/api/', limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Passport (stateless — strategies issue JWTs, no session store)
+app.use(passport.initialize());
+
 // Setup Swagger documentation
 setupSwagger(app);
 
 // Routes
 app.use('/api', indexRoutes);
-app.use('/api/auth', authRoutes);
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {

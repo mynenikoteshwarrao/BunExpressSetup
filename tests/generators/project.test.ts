@@ -136,6 +136,17 @@ describe('createProject', () => {
     }
   }, 60000);
 
+  // routes/index.ts mounts /auth itself, so a second direct mount would attach
+  // the auth router twice. Passport has to be initialized for the OAuth routes
+  // the index now exposes to work at all.
+  it('express server initializes passport and mounts routes once', async () => {
+    const dir = await createTestProject('express');
+    const server = await fs.readFile(path.join(dir, 'src', 'server.ts'), 'utf-8');
+    expect(server).toContain('passport.initialize()');
+    expect(server).not.toContain("app.use('/api/auth'");
+    expect(server).toContain("app.use('/api', indexRoutes);");
+  }, 60000);
+
   // The user-visible defect: with no `router.use(...Routes)` anchor in the
   // generated index, every `koti model --crud` told the user to wire the route
   // up by hand.
