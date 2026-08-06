@@ -3,6 +3,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import os from 'os';
 import { createProject } from '../../src/generators/project';
+import { createModel } from '../../src/generators/model';
 import { globTsFiles } from '../helpers/glob';
 
 const dirs: string[] = [];
@@ -110,4 +111,42 @@ describe('createProject', () => {
     await expect(createProject({ name: 'taken', directory: parent, skipInstall: true }))
       .rejects.toMatchObject({ code: 'DUPLICATE' });
   });
+
+  it('express scaffold mounts all five route groups and keeps the template index', async () => {
+    const dir = await createTestProject('express');
+    const idx = await fs.readFile(path.join(dir, 'src', 'routes', 'index.ts'), 'utf-8');
+    for (const line of [
+      "router.use('/auth', authRoutes);",
+      "router.use('/users', userRoutes);",
+      "router.use('/tiny', tinyUrlRoutes);",
+      "router.use('/documents', documentRoutes);",
+      "router.use('/audit', auditRoutes);",
+    ]) expect(idx, line).toContain(line);
+    expect(idx).toContain('express-app');          // {{PROJECT_NAME}} substituted
+    for (const f of await globTsFiles(path.join(dir, 'src'))) {
+      expect(await fs.readFile(f, 'utf-8'), f).not.toContain('{{PROJECT_NAME}}');
+    }
+  }, 60000);
+
+  it('express scaffold ships the full auth route set', async () => {
+    const dir = await createTestProject('express');
+    const auth = await fs.readFile(path.join(dir, 'src', 'routes', 'auth.ts'), 'utf-8');
+    for (const route of ['/google', '/google/callback', '/verify-email', '/resend-verification', '/profile-image']) {
+      expect(auth, route).toContain(route);
+    }
+  }, 60000);
+
+  // The user-visible defect: with no `router.use(...Routes)` anchor in the
+  // generated index, every `koti model --crud` told the user to wire the route
+  // up by hand.
+  it('regression: model CRUD route auto-registration succeeds on a fresh express project', async () => {
+    const dir = await createTestProject('express');
+    const result = await createModel({
+      name: 'Widget', projectRoot: dir, crud: true,
+      fields: [{ name: 'title', type: 'String', required: true }],
+    });
+    expect(result.warnings.join('\n')).not.toContain('Could not update src/routes/index.ts');
+    const idx = await fs.readFile(path.join(dir, 'src', 'routes', 'index.ts'), 'utf-8');
+    expect(idx).toContain("router.use('/widget', widgetRoutes);");
+  }, 60000);
 });
