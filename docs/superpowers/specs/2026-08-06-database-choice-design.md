@@ -12,12 +12,13 @@ Both frameworks (Express and Elysia) support both databases with full feature pa
 The Postgres output is production-credible — UUID primary keys, drizzle-kit migrations,
 transaction helpers, JSONB — not a toy port.
 
-**Motivation.** An external architecture review chose AdonisJS + Postgres over Koti for a
-marketplace project, with MongoDB-only named as the load-bearing rejection ("a
-`--database postgres` template would be a natural evolution of koti"). This release
-removes that rejection reason. The longer-term ambition (compete with AdonisJS on
-scaffolding value while keeping Koti's no-lock-in "you own the generated code"
-differentiation) is recorded in §10 Future Work — not in this release's scope.
+**Motivation.** An external architecture review chose a full-stack framework + Postgres
+over Koti for a marketplace project, with MongoDB-only named as the load-bearing
+rejection ("a `--database postgres` template would be a natural evolution of koti").
+This release removes that rejection reason. The longer-term ambition (compete with
+batteries-included frameworks on scaffolding value while keeping Koti's no-lock-in
+"you own the generated code" differentiation) is recorded in §10 Future Work — not in
+this release's scope.
 
 ## 2. Decision log
 
@@ -359,7 +360,7 @@ TTY-guarded with a non-interactive default, and the field-type menu is unchanged
   violates the single-axis rule and ships dead weight in both bundles.
 - Version: **3.2.0** via `version.json` → `npm run update-version`.
 
-## 10. Future work (the "compete with AdonisJS" ladder — explicitly out of scope here)
+## 10. Future work (the framework-parity ladder — explicitly out of scope here)
 
 1. **v3.3+:** pg-boss job-queue scaffold; transactional-outbox pattern generator;
    runtime test harness graduation (pglite/testcontainers as a supported tier).
