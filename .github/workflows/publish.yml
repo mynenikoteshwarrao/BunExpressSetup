@@ -1,0 +1,51 @@
+# Publishes `koti` to npm when a pull request into `prod` is merged.
+# Release: on main, bump version.json and run `npm run update-version`; open a PR
+#   main -> prod and merge it. This workflow then publishes the merged commit.
+# Give `prod` a branch rule that requires a pull request, so nothing reaches it directly.
+# One-time npm setup (npmjs.com > koti > Settings > Trusted publishing): GitHub Actions,
+#   user mynenikoteshwarrao, repo BunExpressSetup, workflow publish.yml, allow `npm publish`.
+name: Publish to npm
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [prod]
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC)
+
+jobs:
+  publish:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # npm and setup-node docs: no caching in publish workflows
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Check this version is not on npm yet
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./version.json').version")"
+          # A missing version makes npm view exit 1 (E404) with empty stdout; only an exact match means it exists.
+          if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
+            echo "::error::$name@$version is already on npm. Bump version.json and run npm run update-version before merging into prod."
+            exit 1
+          fi
+
+      - name: Ensure npm >= 11.5.1 (required by trusted publishing)
+        run: npm install -g npm@^11.5.1
+
+      - run: npm ci
+      - run: npm test
+      - run: npm publish
