@@ -1,7 +1,6 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { googleAuth } from '../services/authService';
-import { getUserWithRoles } from '../services/userService';
 import { AppError } from '../utils/AppError';
 
 // Configure Google OAuth strategy if enabled
@@ -38,20 +37,5 @@ if (process.env.ENABLE_GOOGLE_AUTH === 'true') {
     }
   }));
 }
-
-// Serialize user for session
-passport.serializeUser((user: any, done) => {
-  done(null, String(user._id ?? user.id));
-});
-
-// Deserialize user from session
-passport.deserializeUser(async (id: string, done) => {
-  try {
-    const user = await getUserWithRoles(id);
-    done(null, user);
-  } catch (error) {
-    done(error as Error, null);
-  }
-});
 
 export default passport;

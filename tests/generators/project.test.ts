@@ -156,6 +156,17 @@ describe('createProject', () => {
     expect(pkg.devDependencies['@types/express-session']).toBeUndefined();
   }, 60000);
 
+  // passport's default `session: true` needs express-session, which the
+  // stateless scaffold no longer ships, so the OAuth callback must opt out.
+  it('express google callback authenticates without a session', async () => {
+    const dir = await createTestProject('express');
+    const auth = await fs.readFile(path.join(dir, 'src', 'routes', 'auth.ts'), 'utf-8');
+    expect(auth).toMatch(/passport\.authenticate\('google',\s*\{[^}]*session:\s*false/);
+    const cfg = await fs.readFile(path.join(dir, 'src', 'config', 'passport.ts'), 'utf-8');
+    expect(cfg).not.toContain('serializeUser');
+    expect(cfg).not.toContain('deserializeUser');
+  }, 60000);
+
   // The user-visible defect: with no `router.use(...Routes)` anchor in the
   // generated index, every `koti model --crud` told the user to wire the route
   // up by hand.

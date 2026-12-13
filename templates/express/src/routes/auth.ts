@@ -221,7 +221,7 @@ if (process.env.ENABLE_GOOGLE_AUTH === 'true') {
    *         description: Redirect to frontend with tokens
    */
   router.get('/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/login' }),
+    passport.authenticate('google', { session: false, failureRedirect: '/login' }),
     authController.googleCallback
   );
 }
