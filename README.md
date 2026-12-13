@@ -6,9 +6,15 @@
 
 A CLI tool that generates Bun-based API projects with your choice of **Express** or **Elysia** framework and **MongoDB** or **PostgreSQL** database. Creates a complete, production-ready API project structure with authentication, RBAC, security middleware, and best practices built-in — identical features on every combination.
 
-## Current Version: 3.2.2
+## Current Version: 3.2.3
 
 > **Note:** Review all generated code before using in production environments. Update dependencies to latest secure versions after generation. This software is provided "as-is" without warranty of any kind.
+
+## What's New in v3.2.3
+
+Patch release: new logo.
+
+- **New logo** — `icon.png` (the MCP extension icon used by the `.mcpb` bundle and `manifest.json`) is the new logo, and the README now shows it at the top. No code or template changes.
 
 ## What's New in v3.2.2
 
@@ -159,7 +165,7 @@ Resources describe the project pointed to by
 ### Global Installation (Recommended)
 
 ```bash
-npm install -g koti@3.2.2
+npm install -g koti@3.2.3
 ```
 
 ### Development Setup
@@ -546,4 +552,4 @@ MIT License — free for personal and commercial use.
 
 ---
 
-**Generated with Koti CLI v3.2.2** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
+**Generated with Koti CLI v3.2.3** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
