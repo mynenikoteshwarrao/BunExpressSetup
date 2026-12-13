@@ -1,4 +1,4 @@
 {
-  "version": "3.2.1",
-  "description": "Express route wiring patch: generated projects mount all route groups, initialize passport, and drop the unused session dependency"
+  "version": "3.2.2",
+  "description": "Google OAuth callback fix: generated Express projects authenticate the Google callback without a session, so Google login no longer ends in a 500"
 }

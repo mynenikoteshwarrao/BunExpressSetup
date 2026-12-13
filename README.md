@@ -2,9 +2,15 @@
 
 A CLI tool that generates Bun-based API projects with your choice of **Express** or **Elysia** framework and **MongoDB** or **PostgreSQL** database. Creates a complete, production-ready API project structure with authentication, RBAC, security middleware, and best practices built-in — identical features on every combination.
 
-## Current Version: 3.2.1
+## Current Version: 3.2.2
 
 > **Note:** Review all generated code before using in production environments. Update dependencies to latest secure versions after generation. This software is provided "as-is" without warranty of any kind.
+
+## What's New in v3.2.2
+
+Patch release: Google login works on generated **Express** projects.
+
+- **Google OAuth callback no longer fails** — v3.2.1 mounted `/api/auth/google/callback` and dropped `express-session`, but the callback still used passport's default `session: true`, so every successful Google login ended in a 500 ("Login sessions require session support"). The callback now authenticates with `session: false`, and the session-only `serializeUser` / `deserializeUser` hooks are gone from `config/passport.ts`.
 
 ## What's New in v3.2.1 🔌
 
@@ -149,7 +155,7 @@ Resources describe the project pointed to by
 ### Global Installation (Recommended)
 
 ```bash
-npm install -g koti@3.2.1
+npm install -g koti@3.2.2
 ```
 
 ### Development Setup
@@ -536,4 +542,4 @@ MIT License — free for personal and commercial use.
 
 ---
 
-**Generated with Koti CLI v3.2.1** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
+**Generated with Koti CLI v3.2.2** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
