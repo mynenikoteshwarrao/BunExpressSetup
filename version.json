@@ -1,4 +1,4 @@
 {
-  "version": "3.2.2",
-  "description": "Google OAuth callback fix: generated Express projects authenticate the Google callback without a session, so Google login no longer ends in a 500"
+  "version": "3.2.3",
+  "description": "New logo: icon.png (MCP extension icon) and the README header"
 }
