@@ -2,8 +2,8 @@
 # Release: on main, bump version.json and run `npm run update-version`; open a PR
 #   main -> prod and merge it. This workflow then publishes the merged commit.
 # Give `prod` a branch rule that requires a pull request, so nothing reaches it directly.
-# One-time npm setup (npmjs.com > koti > Settings > Trusted publishing): GitHub Actions,
-#   user mynenikoteshwarrao, repo BunExpressSetup, workflow publish.yml, allow `npm publish`.
+# Auth: repo secret NPM_TOKEN, a granular npm token (npm caps these at 90 days; rotate before it expires).
+# npm trusted publishing (OIDC) can replace the token later.
 name: Publish to npm
 
 on:
@@ -13,7 +13,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing (OIDC)
+  id-token: write # --provenance; also npm trusted publishing (OIDC) once configured
 
 jobs:
   publish:
@@ -48,4 +48,6 @@ jobs:
 
       - run: npm ci
       - run: npm test
-      - run: npm publish
+      - run: npm publish --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
