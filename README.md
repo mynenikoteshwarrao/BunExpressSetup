@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mynenikoteshwarrao/BunExpressSetup/main/icon.png" alt="Koti logo" width="128" height="128">
+</p>
+
 # Koti - Bun API Generator
 
 A CLI tool that generates Bun-based API projects with your choice of **Express** or **Elysia** framework and **MongoDB** or **PostgreSQL** database. Creates a complete, production-ready API project structure with authentication, RBAC, security middleware, and best practices built-in — identical features on every combination.
