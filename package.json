@@ -1,6 +1,6 @@
 {
   "name": "koti",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "CLI tool to scaffold Bun API projects with a choice of Express or Elysia framework and MongoDB or PostgreSQL database. Pick both at create time (--framework express|elysia --database mongodb|postgres) with full feature parity: JWT auth, RBAC, audit, documents/S3, tinyURL, Swagger, email. Review generated code before production use.",
   "main": "dist/cli.js",
   "bin": {
