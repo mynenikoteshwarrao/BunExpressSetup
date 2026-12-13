@@ -3,6 +3,7 @@ import fs from 'fs-extra';
 import path from 'path';
 import os from 'os';
 import { createProject } from '../../src/generators/project';
+import { createModel } from '../../src/generators/model';
 import { globTsFiles } from '../helpers/glob';
 
 const dirs: string[] = [];
@@ -110,4 +111,73 @@ describe('createProject', () => {
     await expect(createProject({ name: 'taken', directory: parent, skipInstall: true }))
       .rejects.toMatchObject({ code: 'DUPLICATE' });
   });
+
+  it('express scaffold mounts all five route groups and keeps the template index', async () => {
+    const dir = await createTestProject('express');
+    const idx = await fs.readFile(path.join(dir, 'src', 'routes', 'index.ts'), 'utf-8');
+    for (const line of [
+      "router.use('/auth', authRoutes);",
+      "router.use('/users', userRoutes);",
+      "router.use('/tiny', tinyUrlRoutes);",
+      "router.use('/documents', documentRoutes);",
+      "router.use('/audit', auditRoutes);",
+    ]) expect(idx, line).toContain(line);
+    expect(idx).toContain('express-app');          // {{PROJECT_NAME}} substituted
+    for (const f of await globTsFiles(path.join(dir, 'src'))) {
+      expect(await fs.readFile(f, 'utf-8'), f).not.toContain('{{PROJECT_NAME}}');
+    }
+  }, 60000);
+
+  it('express scaffold ships the full auth route set', async () => {
+    const dir = await createTestProject('express');
+    const auth = await fs.readFile(path.join(dir, 'src', 'routes', 'auth.ts'), 'utf-8');
+    for (const route of ['/google', '/google/callback', '/verify-email', '/resend-verification', '/profile-image']) {
+      expect(auth, route).toContain(route);
+    }
+  }, 60000);
+
+  // routes/index.ts mounts /auth itself, so a second direct mount would attach
+  // the auth router twice. Passport has to be initialized for the OAuth routes
+  // the index now exposes to work at all.
+  it('express server initializes passport and mounts routes once', async () => {
+    const dir = await createTestProject('express');
+    const server = await fs.readFile(path.join(dir, 'src', 'server.ts'), 'utf-8');
+    expect(server).toContain('passport.initialize()');
+    expect(server).not.toContain("app.use('/api/auth'");
+    expect(server).toContain("app.use('/api', indexRoutes);");
+  }, 60000);
+
+  // The JWT contract is stateless and passport runs without sessions, so a
+  // session store is dead weight the scaffold should not ask users to install.
+  it('express scaffold has no dead session dependency', async () => {
+    const dir = await createTestProject('express');
+    const pkg = await fs.readJson(path.join(dir, 'package.json'));
+    expect(pkg.dependencies['express-session']).toBeUndefined();
+    expect(pkg.devDependencies['@types/express-session']).toBeUndefined();
+  }, 60000);
+
+  // passport's default `session: true` needs express-session, which the
+  // stateless scaffold no longer ships, so the OAuth callback must opt out.
+  it('express google callback authenticates without a session', async () => {
+    const dir = await createTestProject('express');
+    const auth = await fs.readFile(path.join(dir, 'src', 'routes', 'auth.ts'), 'utf-8');
+    expect(auth).toMatch(/passport\.authenticate\('google',\s*\{[^}]*session:\s*false/);
+    const cfg = await fs.readFile(path.join(dir, 'src', 'config', 'passport.ts'), 'utf-8');
+    expect(cfg).not.toContain('serializeUser');
+    expect(cfg).not.toContain('deserializeUser');
+  }, 60000);
+
+  // The user-visible defect: with no `router.use(...Routes)` anchor in the
+  // generated index, every `koti model --crud` told the user to wire the route
+  // up by hand.
+  it('regression: model CRUD route auto-registration succeeds on a fresh express project', async () => {
+    const dir = await createTestProject('express');
+    const result = await createModel({
+      name: 'Widget', projectRoot: dir, crud: true,
+      fields: [{ name: 'title', type: 'String', required: true }],
+    });
+    expect(result.warnings.join('\n')).not.toContain('Could not update src/routes/index.ts');
+    const idx = await fs.readFile(path.join(dir, 'src', 'routes', 'index.ts'), 'utf-8');
+    expect(idx).toContain("router.use('/widget', widgetRoutes);");
+  }, 60000);
 });

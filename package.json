@@ -1,11 +1,11 @@
 {
   "name": "koti",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "CLI tool to scaffold Bun API projects with a choice of Express or Elysia framework and MongoDB or PostgreSQL database. Pick both at create time (--framework express|elysia --database mongodb|postgres) with full feature parity: JWT auth, RBAC, audit, documents/S3, tinyURL, Swagger, email. Review generated code before production use.",
   "main": "dist/cli.js",
   "bin": {
-    "koti": "./dist/cli.js",
-    "koti-mcp": "./dist/mcp-server.js"
+    "koti": "dist/cli.js",
+    "koti-mcp": "dist/mcp-server.js"
   },
   "scripts": {
     "build": "esbuild src/cli.ts --bundle --platform=node --target=node16 --outfile=dist/cli.js --format=cjs --external:readline && esbuild src/mcp-server.ts --bundle --platform=node --target=node16 --outfile=dist/mcp-server.js --format=cjs --external:readline",

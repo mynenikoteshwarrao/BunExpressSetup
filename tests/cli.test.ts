@@ -82,9 +82,11 @@ describe('Koti CLI', () => {
       expect(pkg.files).toContain('templates/');
     });
 
+    // npm 11.12 warns on publish when bin paths carry a './' prefix.
     it('should have bin pointing to dist/cli.js', () => {
       const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
-      expect(pkg.bin.koti).toBe('./dist/cli.js');
+      expect(pkg.bin.koti).toBe('dist/cli.js');
+      expect(pkg.bin['koti-mcp']).toBe('dist/mcp-server.js');
     });
   });
 

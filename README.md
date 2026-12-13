@@ -2,9 +2,18 @@
 
 A CLI tool that generates Bun-based API projects with your choice of **Express** or **Elysia** framework and **MongoDB** or **PostgreSQL** database. Creates a complete, production-ready API project structure with authentication, RBAC, security middleware, and best practices built-in — identical features on every combination.
 
-## Current Version: 3.2.0
+## Current Version: 3.2.1
 
 > **Note:** Review all generated code before using in production environments. Update dependencies to latest secure versions after generation. This software is provided "as-is" without warranty of any kind.
+
+## What's New in v3.2.1 🔌
+
+Patch release: generated **Express** projects now mount the API they ship with.
+
+- **All route groups reachable** — scaffolding no longer replaces the template's `src/routes/index.ts` and `src/routes/auth.ts` with reduced inline versions. `/users`, `/documents`, `/tiny`, and `/audit` are mounted alongside `/auth`, and the auth router regains `/google`, `/google/callback`, `/verify-email`, `/resend-verification`, and `/profile-image`.
+- **`koti model --crud` wires itself up again** — route auto-registration needs a `router.use(...Routes)` anchor in the index, which the inline version never had. Every CRUD generation on a fresh Express project used to end with a "add this route manually" warning; it now registers cleanly.
+- **Passport initialized** — generated `server.ts` calls `passport.initialize()`, so the OAuth routes work instead of shipping as dead code. The auth router is mounted once (via the index), not twice.
+- **Dead dependency dropped** — `express-session` and its types are gone from the generated `package.json`; the JWT contract is stateless.
 
 ## What's New in v3.2.0 🐘
 
@@ -140,7 +149,7 @@ Resources describe the project pointed to by
 ### Global Installation (Recommended)
 
 ```bash
-npm install -g koti@3.2.0
+npm install -g koti@3.2.1
 ```
 
 ### Development Setup
@@ -266,7 +275,6 @@ my-awesome-api/
 │   │   ├── userController.ts   # User CRUD controller
 │   │   └── index.ts
 │   ├── middleware/
-│   │   ├── auditMiddleware.ts  # Audit logging middleware
 │   │   ├── auth.ts             # JWT authentication
 │   │   ├── authorize.ts        # RBAC authorization middleware
 │   │   ├── checkPermission.ts  # Independent permission check middleware
@@ -528,4 +536,4 @@ MIT License — free for personal and commercial use.
 
 ---
 
-**Generated with Koti CLI v3.2.0** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
+**Generated with Koti CLI v3.2.1** — [npm](https://www.npmjs.com/package/koti) | [GitHub](https://github.com/mynenikoteshwarrao/BunExpressSetup)
